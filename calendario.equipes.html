@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Jornada | Painel Administrativo</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#182230;--muted:#687385;--line:#e5e9f0;--blue:#3157d5;--blue2:#edf1ff;--green:#16865b;--red:#c34b55;--amber:#a66a13;--shadow:0 8px 26px rgba(23,35,59,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#17233d;color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:21px}header p{margin:4px 0 0;color:#c6d0e4;font-size:12px}
+.wrap{max-width:1400px;margin:auto;padding:22px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid var(--line);background:#fff;color:#455064;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:650}.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:var(--shadow)}.metric small{display:block;color:var(--muted);font-weight:600}.metric strong{display:block;font-size:27px;margin-top:5px}
+.panel{margin-bottom:16px}.panel h2{font-size:16px;margin:0 0 14px}.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:5px;min-width:145px;flex:1}.field label{font-size:12px;color:var(--muted);font-weight:700}input,select,textarea{font:inherit;border:1px solid #d9dfeb;border-radius:9px;padding:9px 10px;background:#fff;color:var(--ink);min-width:0}button{font:inherit}.btn{border:0;background:var(--blue);color:#fff;padding:10px 14px;border-radius:9px;font-weight:700;cursor:pointer}.btn.secondary{background:#eef1f6;color:#344054}.btn.danger{background:#fff0f0;color:#a52e39}.btn.small{padding:7px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}td{font-size:13px}.muted{color:var(--muted)}.pill{display:inline-block;padding:4px 8px;border-radius:99px;font-size:11px;font-weight:750;background:#eef1f6;color:#4c5668}.pill.green{background:#e8f7ef;color:#14744e}.pill.red{background:#fff0f0;color:#a52e39}.pill.amber{background:#fff5e5;color:#95600d}
+.hidden{display:none!important}.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.dayname{text-align:center;color:var(--muted);font-size:11px;font-weight:800;padding:7px}.day{min-height:104px;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;cursor:pointer}.day.other{opacity:.38}.day.sat{background:#f8f9ff}.daynum{font-weight:800;font-size:13px}.dayinfo{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.4}.day.selected{outline:2px solid var(--blue);background:var(--blue2)}.day.today{border-color:var(--blue)}
+.teamchips{display:flex;gap:8px;flex-wrap:wrap}.checkteam{display:flex;gap:7px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.notice{padding:11px 13px;border-radius:10px;background:#fff8e9;color:#80530d;border:1px solid #f2dfb7;font-size:12px;margin-bottom:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{text-align:center;padding:28px;color:var(--muted)}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:14px}.day{min-height:90px;padding:5px}.dayinfo{font-size:9px}}
+@media(max-width:520px){header{padding:18px}.grid{gap:8px}.metric strong{font-size:22px}.calendar{gap:3px}.day{min-height:78px}.dayinfo{display:none}th,td{padding:8px 5px}}
+</style>
+</head>
+<body>
+<header><div><h1>Controle de Jornada</h1><p>Painel administrativo • Gestão de equipes e escalas</p></div><div class="pill" style="background:#263653;color:#dce6ff">Acesso administrativo</div></header>
+<div class="wrap">
+<nav>
+<button class="tab active" data-tab="inicio">Visão geral</button>
+<button class="tab" data-tab="funcionarios">Funcionários</button>
+<button class="tab" data-tab="calendario">Calendário</button>
+<button class="tab" data-tab="sabados">Plantões de sábado</button>
+<button class="tab" data-tab="relatorios">Relatórios</button>
+</nav>
+<section id="inicio">
+<div class="grid">
+<div class="card metric"><small>Funcionários cadastrados</small><strong id="mFuncionarios">0</strong></div>
+<div class="card metric"><small>Equipes cadastradas</small><strong id="mEquipes">0</strong></div>
+<div class="card metric"><small>Plantões agendados no mês</small><strong id="mPlantoes">0</strong></div>
+<div class="card metric"><small>Registros de falta no mês</small><strong id="mFaltas">0</strong></div>
+</div>
+<div class="panel"><h2>Parâmetros da jornada</h2>
+<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0">
+<div><small class="muted">Escala padrão</small><div><b>Segunda a sexta • 5x2</b></div></div>
+<div><small class="muted">Carga semanal</small><div><b>42 horas</b></div></div>
+<div><small class="muted">Jornada diária</small><div><b>8h24 + 1h de intervalo</b></div></div>
+</div>
+<p class="muted" style="margin-bottom:0">Horário sugerido: 08h00 às 17h24, com 1 hora de intervalo. Os horários podem ser ajustados por funcionário.</p></div>
+<div class="panel"><h2>Próximos plantões de sábado</h2><div id="homeSabados" class="muted">Nenhum plantão cadastrado.</div></div>
+</section>
+
+<section id="funcionarios" class="hidden">
+<div class="panel"><h2>Cadastrar funcionário</h2>
+<form id="formFuncionario" class="row">
+<div class="field"><label>Nome completo</label><input id="nome" required placeholder="Nome do funcionário"></div>
+<div class="field"><label>Equipe</label><select id="equipeSelect"></select></div>
+<div class="field"><label>Entrada</label><input id="entrada" type="time" value="08:00" required></div>
+<div class="field"><label>Saída</label><input id="saida" type="time" value="17:24" required></div>
+<div class="field"><label>Intervalo (minutos)</label><input id="intervalo" type="number" min="0" value="60" required></div>
+<button class="btn" id="btnSalvarFuncionario" type="submit">Adicionar funcionário</button><button class="btn secondary hidden" id="cancelarEdicaoFuncionario" type="button" onclick="cancelEmployeeEdit()">Cancelar edição</button>
+</form></div>
+<div class="panel"><h2>Equipes</h2>
+<form id="formEquipe" class="row"><div class="field"><label>Nome da equipe</label><input id="novaEquipe" placeholder="Ex.: Equipe A" required></div><button class="btn secondary">Criar equipe</button></form>
+<div id="listaEquipes" style="margin-top:12px" class="teamchips"></div></div>
+<div class="panel"><h2>Funcionários cadastrados</h2><div style="overflow:auto"><table><thead><tr><th>Nome</th><th>Equipe</th><th>Jornada</th><th>Intervalo</th><th></th></tr></thead><tbody id="listaFuncionarios"></tbody></table></div></div>
+</section>
+
+<section id="calendario" class="hidden">
+<div class="panel">
+<div class="calendar-head"><h2 style="margin:0">Calendário de jornada</h2><div class="actions"><button class="btn secondary small" id="mesAnterior">‹</button><b id="mesLabel"></b><button class="btn secondary small" id="mesProximo">›</button></div></div>
+<div class="row" style="margin-bottom:12px"><div class="field" style="max-width:240px"><label>Filtrar funcionário</label><select id="filtroFuncionario"><option value="">Todos os funcionários</option></select></div><div class="field" style="max-width:240px"><label>Filtrar equipe</label><select id="filtroEquipe"><option value="">Todas as equipes</option></select></div></div>
+<div class="calendar" id="calendarioGrid"></div>
+</div>
+<div class="panel"><h2 id="diaTitulo">Registros do dia</h2><div id="registrosDia" class="muted">Selecione um dia no calendário para registrar a jornada.</div></div>
+</section>
+
+<section id="sabados" class="hidden">
+<div class="notice">Rodízio automático iniciado em 19/12/2026: equipes 01+02, depois 03+04, 05+06, 07+01 e assim sucessivamente. Duas equipes trabalham no sábado. No domingo, todas folgam; na segunda-feira, folgam as duas equipes seguintes do rodízio, e não as equipes que trabalharam no sábado anterior. De terça a sábado, as demais equipes seguem o expediente normal, com o plantão indicado. Você pode ajustar qualquer sábado manualmente.</div>
+<div class="panel"><h2>Agendar plantão</h2>
+<form id="formSabado" class="row">
+<div class="field"><label>Data (sábado)</label><input id="dataSabado" type="date" required></div>
+<div class="field"><label>Início</label><input id="sabEntrada" type="time" value="08:00" required></div>
+<div class="field"><label>Fim</label><input id="sabSaida" type="time" value="17:24" required></div>
+<div class="field"><label>Intervalo (minutos)</label><input id="sabIntervalo" type="number" min="0" value="60" required></div>
+<div class="field"><label>Tratamento das horas</label><select id="tratamento"><option value="Extra">Horas extras</option><option value="Compensação">Compensação / banco de horas</option></select></div>
+<div style="flex-basis:100%"><label style="display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:7px">Selecione duas equipes</label><div id="selecaoEquipes" class="teamchips"></div></div>
+<button class="btn" type="submit">Salvar plantão</button>
+</form></div>
+<div class="panel"><h2>Rodízio de sábados</h2><div style="overflow:auto"><table><thead><tr><th>Data</th><th>Equipes escaladas</th><th>Horário</th><th>Intervalo</th><th>Tratamento</th><th></th></tr></thead><tbody id="listaSabados"></tbody></table></div></div>
+</section>
+
+<section id="relatorios" class="hidden">
+<div class="panel"><h2>Relatório mensal</h2><div class="row"><div class="field" style="max-width:220px"><label>Mês de referência</label><input id="mesRelatorio" type="month"></div><div class="field" style="max-width:260px"><label>Funcionário</label><select id="relFuncionario"><option value="">Todos</option></select></div><button class="btn" id="exportar">Exportar CSV para Excel</button></div></div>
+<div class="panel"><h2>Resumo por funcionário</h2><div style="overflow:auto"><table><thead><tr><th>Funcionário</th><th>Equipe</th><th>Dias registrados</th><th>Faltas</th><th>Horas registradas</th><th>Horas de sábado</th></tr></thead><tbody id="resumoRelatorio"></tbody></table></div></div>
+</section>
+</div>
+<script>
+window.addEventListener('error',ev=>console.error('Erro no painel:',ev.message,ev.filename,ev.lineno));
+const KEY='controleJornadaV2';
+const makeId=()=>('id-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10));
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{teams:[],employees:[],records:{},saturdays:[]};
+const defaultRoster=[
+  ['EQUIPE 01',['WALLACE','OSWALDO']],
+  ['EQUIPE 02',['PG','JOÃO']],
+  ['EQUIPE 03',['ALEXANDRE','LÉO']],
+  ['EQUIPE 04',['SAYMON','ALAN']],
+  ['EQUIPE 05',['PAULO (MARESP)']],
+  ['EQUIPE 06',['MICHEL','BRUNO']],
+  ['EQUIPE 07',['FELIPE','RAMON']]
+];
+// Instala a lista inicial de equipes e seus integrantes em uma base nova ou na versão de demonstração.
+if(!db.teams.length || (db.teams.length===3 && db.teams.every(t=>['Equipe A','Equipe B','Equipe C'].includes(t)) && !db.employees.length)) {
+  db.teams=defaultRoster.map(x=>x[0]);
+  if(!db.employees.length) db.employees=defaultRoster.flatMap(([team,names])=>names.map(name=>({id:makeId(),name,team,start:'08:00',end:'17:24',breakMin:60,active:true})));
+  localStorage.setItem(KEY,JSON.stringify(db));
+}
+
+// Rodízio automático: início em 19/12/2026, em pares consecutivos e circulares.
+const ROTATION_START='2026-12-19';
+function rotationTeams(date){
+  const start=new Date(ROTATION_START+'T12:00:00');
+  const target=new Date(date+'T12:00:00');
+  const weeks=Math.round((target-start)/(7*24*60*60*1000));
+  if(weeks<0 || target.getDay()!==6) return null;
+  const a=(weeks*2)%db.teams.length;
+  return [db.teams[a],db.teams[(a+1)%db.teams.length]];
+}
+function seedRotation(){
+  if(db.teams.length<2) return;
+  const start=new Date(ROTATION_START+'T12:00:00');
+  const end=new Date('2027-12-11T12:00:00');
+  for(let d=new Date(start);d<=end;d.setDate(d.getDate()+7)){
+    const date=dateKey(d);
+    if(!db.saturdays.some(s=>s.date===date)){
+      db.saturdays.push({date,teams:rotationTeams(date),start:'08:00',end:'17:24',breakMin:60,treatment:'Compensação',automatic:true});
+    }
+  }
+  localStorage.setItem(KEY,JSON.stringify(db));
+}
+let current=new Date();current.setDate(1);let selectedDate=null;
+const $=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));renderAll()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mins=t=>{if(!t)return 0;let [h,m]=t.split(':').map(Number);return h*60+m};
+const fmt=n=>{n=Math.max(0,Math.round(n));return `${Math.floor(n/60)}h${String(n%60).padStart(2,'0')}`};
+const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dateBR=s=>s?s.split('-').reverse().join('/'):'';
+const empById=id=>db.employees.find(e=>e.id===id);
+// Executa o preenchimento do rodízio somente depois de inicializar dateKey.
+seedRotation();
+function workMinutes(start,end,breakMin){let a=mins(start),b=mins(end);if(b<a)b+=1440;return Math.max(0,b-a-(+breakMin||0))}
+function activeEmployees(){return db.employees.filter(e=>e.active!==false)}
+function monthPrefix(){return `${current.getFullYear()}-${String(current.getMonth()+1).padStart(2,'0')}`}
+function setOptions(id,items,first){let el=$(id),old=el.value;el.innerHTML=(first?`<option value="">${first}</option>`:'')+items.map(x=>`<option value="${esc(x.value)}">${esc(x.label)}</option>`).join('');if(items.some(x=>x.value===old))el.value=old}
+function renderAll(){renderHome();renderTeams();renderEmployees();renderCalendar();renderSaturdays();renderReport()}
+function renderHome(){
+$('mFuncionarios').textContent=activeEmployees().length;$('mEquipes').textContent=db.teams.length;
+$('mPlantoes').textContent=db.saturdays.filter(s=>s.date.startsWith(monthPrefix())).length;
+$('mFaltas').textContent=Object.entries(db.records).filter(([k,v])=>k.startsWith(monthPrefix())&&v.status==='Falta').length;
+let upcoming=db.saturdays.filter(s=>s.date>=dateKey(new Date())).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+$('homeSabados').innerHTML=upcoming.length?`<table><tbody>${upcoming.map(s=>`<tr><td>${dateBR(s.date)}</td><td>${s.teams.map(esc).join(' + ')}</td><td>${s.start}–${s.end}</td></tr>`).join('')}</tbody></table>`:'Nenhum plantão futuro cadastrado.';
+}
+function renderTeams(){
+$('listaEquipes').innerHTML=db.teams.map(t=>`<span class="checkteam">${esc(t)} <button class="btn secondary small" onclick="renameTeam('${encodeURIComponent(t)}')">Editar</button> <button class="btn danger small" onclick="deleteTeam('${encodeURIComponent(t)}')">Excluir</button></span>`).join('')||'<span class="muted">Nenhuma equipe cadastrada.</span>';
+setOptions('equipeSelect',db.teams.map(t=>({value:t,label:t})),'Sem equipe');
+$('selecaoEquipes').innerHTML=db.teams.map(t=>`<label class="checkteam"><input type="checkbox" name="teams" value="${esc(t)}"> ${esc(t)}</label>`).join('')||'<span class="muted">Cadastre equipes primeiro.</span>';
+setOptions('filtroEquipe',db.teams.map(t=>({value:t,label:t})),'Todas as equipes');
+}
+function renderEmployees(){
+$('listaFuncionarios').innerHTML=db.employees.map(e=>`<tr><td><b>${esc(e.name)}</b>${e.active===false?' <span class="pill red">Inativo</span>':''}</td><td>${esc(e.team||'—')}</td><td>${e.start}–${e.end}</td><td>${e.breakMin} min</td><td><button class="btn secondary small" onclick="editEmployee('${e.id}')">Editar</button> <button class="btn secondary small" onclick="toggleEmployee('${e.id}')">${e.active===false?'Reativar':'Inativar'}</button> <button class="btn danger small" onclick="removeEmployee('${e.id}')">Excluir</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Cadastre o primeiro funcionário.</td></tr>';
+let opts=db.employees.map(e=>({value:e.id,label:e.name}));setOptions('filtroFuncionario',opts,'Todos os funcionários');setOptions('relFuncionario',opts,'Todos');
+}
+function scheduleForDate(key){
+  const d=new Date(key+'T12:00:00'),dow=d.getDay();
+  const all=db.teams.slice();
+  if(dow===0) return {workTeams:[],restTeams:all,label:'Folga de domingo'};
+  if(dow===6){
+    const sat=db.saturdays.find(s=>s.date===key);
+    const teams=sat?sat.teams:rotationTeams(key);
+    return {workTeams:teams||[],restTeams:all.filter(t=>!(teams||[]).includes(t)),label:'Plantão'};
+  }
+  if(dow===1){
+    const prev=new Date(d);prev.setDate(prev.getDate()-2);
+    const nextSat=new Date(prev);nextSat.setDate(nextSat.getDate()+7);
+    const nextKey=dateKey(nextSat);
+    const nextSchedule=db.saturdays.find(s=>s.date===nextKey);
+    const resting=nextSchedule?nextSchedule.teams:(rotationTeams(nextKey)||[]);
+    return {workTeams:all.filter(t=>!resting.includes(t)),restTeams:resting,label:'Folga das próximas equipes do rodízio'};
+  }
+  return {workTeams:all,restTeams:[],label:'Expediente normal'};
+}
+function renderCalendar(){
+const y=current.getFullYear(),m=current.getMonth();$('mesLabel').textContent=current.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+let first=new Date(y,m,1),offset=first.getDay(),start=new Date(y,m,1-offset);
+let html=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>`<div class="dayname">${x}</div>`).join('');
+for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let key=dateKey(d),rec=db.records[key],sat=db.saturdays.find(s=>s.date===key),cls=['day',d.getMonth()!==m?'other':'',d.getDay()===6?'sat':'',key===selectedDate?'selected':'',key===dateKey(new Date())?'today':''].join(' ');
+const sched=scheduleForDate(key);
+let info=rec?`${esc(rec.status)}${rec.start?' • '+rec.start+'–'+rec.end:''}`:
+  d.getDay()===6?`Plantão: ${(sat?sat.teams:rotationTeams(key)||[]).map(esc).join(' + ')}`:
+  d.getDay()===0?'Folga de todas as equipes':
+  d.getDay()===1?`Folga: ${sched.restTeams.map(esc).join(' + ')}`:
+  'Expediente normal';
+html+=`<div class="${cls}" onclick="selectDay('${key}')"><div class="daynum">${d.getDate()}</div><div class="dayinfo">${info}</div></div>`}
+$('calendarioGrid').innerHTML=html;
+}
+function selectDay(key){selectedDate=key;renderCalendar();renderDayRecords()}
+function renderDayRecords(){
+if(!selectedDate){$('registrosDia').textContent='Selecione um dia no calendário.';return}
+$('diaTitulo').textContent='Jornada de '+dateBR(selectedDate);
+let day=new Date(selectedDate+'T12:00:00'),dow=day.getDay();
+let sat=db.saturdays.find(s=>s.date===selectedDate);
+let sched=scheduleForDate(selectedDate);
+let people=activeEmployees()
+  .filter(e=>!$('filtroFuncionario').value||e.id===$('filtroFuncionario').value)
+  .filter(e=>!$('filtroEquipe').value||e.team===$('filtroEquipe').value);
+if(dow===6) people=people.filter(e=>(sat?sat.teams:rotationTeams(selectedDate)||[]).includes(e.team));
+if(!people.length){$('registrosDia').innerHTML='<p class="muted">Nenhum funcionário corresponde aos filtros ou à escala deste dia.</p>';return}
+$('registrosDia').innerHTML=`<p class="muted">${dow===0?'Domingo: folga para todas as equipes.':dow===1?'Segunda-feira: folga para as duas próximas equipes do rodízio.':dow===6?'Plantão das duas equipes indicadas.':'Expediente normal: todas as equipes trabalham, exceto as equipes que estão de folga na segunda-feira.'}</p><div style="overflow:auto"><table><thead><tr><th>Funcionário</th><th>Equipe</th><th>Status</th><th>Entrada</th><th>Saída</th><th>Intervalo (min)</th><th>Horas do dia</th><th></th></tr></thead><tbody>${people.map(e=>{
+let r=db.records[selectedDate+'|'+e.id]||{};
+let scheduledOff=dow===0||(dow===1&&sched.restTeams.includes(e.team));
+let st=r.status||(scheduledOff?'Folga':'Trabalhado');
+let a=r.start||(dow===6?(sat?sat.start:'08:00'):e.start),b=r.end||(dow===6?(sat?sat.end:'17:24'):e.end);
+let br=r.breakMin??(dow===6?(sat?sat.breakMin:60):e.breakMin);
+let h=st==='Trabalhado'?fmt(workMinutes(a,b,br)):'—';
+return `<tr><td><b>${esc(e.name)}</b></td><td>${esc(e.team||'—')}</td><td><select id="st_${e.id}"><option ${st==='Trabalhado'?'selected':''}>Trabalhado</option><option ${st==='Falta'?'selected':''}>Falta</option><option ${st==='Folga'?'selected':''}>Folga</option><option ${st==='Férias'?'selected':''}>Férias</option><option ${st==='Atestado'?'selected':''}>Atestado</option></select></td><td><input id="a_${e.id}" type="time" value="${a}"></td><td><input id="b_${e.id}" type="time" value="${b}"></td><td><input id="br_${e.id}" type="number" min="0" value="${br}" style="width:78px"></td><td>${h}</td><td><button class="btn small" onclick="saveRecord('${e.id}')">Salvar</button></td></tr>`;
+}).join('')}</tbody></table></div>`;
+}
+function saveRecord(id){let st=$('st_'+id).value;db.records[selectedDate+'|'+id]={status:st,start:$('a_'+id).value,end:$('b_'+id).value,breakMin:+$('br_'+id).value};save();renderDayRecords()}
+function renderSaturdays(){
+$('listaSabados').innerHTML=db.saturdays.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s=>`<tr><td>${dateBR(s.date)}</td><td>${s.teams.map(esc).join(' + ')}</td><td>${s.start}–${s.end}</td><td>${s.breakMin} min</td><td><span class="pill amber">${esc(s.treatment)}</span></td><td><button class="btn secondary small" onclick="editSaturday('${s.date}')">Editar</button> <button class="btn danger small" onclick="deleteSaturday('${s.date}')">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Nenhum plantão cadastrado.</td></tr>';
+}
+function renderReport(){
+let month=$('mesRelatorio').value||monthPrefix(),filter=$('relFuncionario').value;
+let rows=activeEmployees().filter(e=>!filter||e.id===filter).map(e=>{let records=Object.entries(db.records).filter(([k])=>k.startsWith(month+'|'+e.id)).map(([,v])=>v);let worked=records.filter(r=>r.status==='Trabalhado');let regular=worked.reduce((a,r)=>a+workMinutes(r.start,r.end,r.breakMin),0);let saturday=db.saturdays.filter(s=>s.date.startsWith(month)&&s.teams.includes(e.team)).reduce((a,s)=>{let r=db.records[s.date+'|'+e.id];return a+(r&&r.status!=='Trabalhado'?0:workMinutes(r?.start||s.start,r?.end||s.end,r?.breakMin??s.breakMin))},0);return `<tr><td>${esc(e.name)}</td><td>${esc(e.team||'—')}</td><td>${records.length}</td><td>${records.filter(r=>r.status==='Falta').length}</td><td>${fmt(regular)}</td><td>${fmt(saturday)}</td></tr>`});
+$('resumoRelatorio').innerHTML=rows.join('')||'<tr><td colspan="6" class="empty">Sem dados para o período.</td></tr>';
+}
+function renameTeam(encoded){let oldName=decodeURIComponent(encoded);let newName=prompt('Novo nome para '+oldName+':',oldName);if(newName===null)return;newName=newName.trim();if(!newName||newName===oldName)return;if(db.teams.includes(newName)){alert('Já existe uma equipe com esse nome.');return}db.teams=db.teams.map(t=>t===oldName?newName:t);db.employees.forEach(e=>{if(e.team===oldName)e.team=newName});db.saturdays.forEach(s=>{s.teams=s.teams.map(t=>t===oldName?newName:t)});save()}
+function deleteTeam(encoded){let t=decodeURIComponent(encoded);if(db.employees.some(e=>e.team===t)){alert('Transfira os funcionários desta equipe antes de excluí-la.');return}db.teams=db.teams.filter(x=>x!==t);save()}
+function toggleEmployee(id){let e=empById(id);e.active=e.active===false?true:false;save()}
+function removeEmployee(id){if(!confirm('Excluir este funcionário e seus registros?'))return;db.employees=db.employees.filter(e=>e.id!==id);Object.keys(db.records).forEach(k=>{if(k.endsWith('|'+id))delete db.records[k]});save()}
+function editSaturday(date){let s=db.saturdays.find(x=>x.date===date);if(!s)return;$('dataSabado').value=s.date;$('sabEntrada').value=s.start;$('sabSaida').value=s.end;$('sabIntervalo').value=s.breakMin;$('tratamento').value=s.treatment;document.querySelectorAll('input[name="teams"]').forEach(x=>x.checked=s.teams.includes(x.value));document.querySelector('[data-tab="sabados"]').click();$('dataSabado').focus()}
+function deleteSaturday(date){if(!confirm('Excluir o plantão de '+dateBR(date)+'?'))return;db.saturdays=db.saturdays.filter(s=>s.date!==date);save()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{const target=b.dataset.tab;if(!target||!$(target))return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['inicio','funcionarios','calendario','sabados','relatorios'].forEach(id=>$(id).classList.toggle('hidden',id!==target));renderAll()}));
+$('formEquipe').addEventListener('submit',e=>{e.preventDefault();let name=$('novaEquipe').value.trim();if(!name)return;if(db.teams.includes(name)){alert('Essa equipe já existe.');return}db.teams.push(name);$('novaEquipe').value='';save()});
+let editingEmployeeId=null;
+function resetEmployeeForm(){editingEmployeeId=null;$('formFuncionario').reset();$('entrada').value='08:00';$('saida').value='17:24';$('intervalo').value=60;$('btnSalvarFuncionario').textContent='Adicionar funcionário';$('cancelarEdicaoFuncionario').classList.add('hidden')}
+function editEmployee(id){const e=empById(id);if(!e)return;editingEmployeeId=id;$('nome').value=e.name;$('equipeSelect').value=e.team||'';$('entrada').value=e.start||'08:00';$('saida').value=e.end||'17:24';$('intervalo').value=e.breakMin??60;$('btnSalvarFuncionario').textContent='Salvar alterações';$('cancelarEdicaoFuncionario').classList.remove('hidden');document.querySelector('[data-tab="funcionarios"]').click();$('nome').focus()}
+function cancelEmployeeEdit(){resetEmployeeForm()}
+$('formFuncionario').addEventListener('submit',e=>{e.preventDefault();let name=$('nome').value.trim();if(!name)return;let data={name,team:$('equipeSelect').value,start:$('entrada').value,end:$('saida').value,breakMin:+$('intervalo').value};if(editingEmployeeId){Object.assign(empById(editingEmployeeId),data)}else{db.employees.push({id:makeId(),...data,active:true})}resetEmployeeForm();save()});
+$('formSabado').addEventListener('submit',e=>{e.preventDefault();let date=$('dataSabado').value,teams=[...document.querySelectorAll('input[name="teams"]:checked')].map(x=>x.value);if(new Date(date+'T12:00:00').getDay()!==6){alert('Escolha uma data que seja sábado.');return}if(teams.length!==2){alert('Selecione exatamente duas equipes diferentes.');return}let obj={date,teams,start:$('sabEntrada').value,end:$('sabSaida').value,breakMin:+$('sabIntervalo').value,treatment:$('tratamento').value};let i=db.saturdays.findIndex(s=>s.date===date);if(i>=0)db.saturdays[i]=obj;else db.saturdays.push(obj);e.target.reset();$('sabEntrada').value='08:00';$('sabSaida').value='17:24';$('sabIntervalo').value=60;save()});
+$('mesAnterior').onclick=()=>{current.setMonth(current.getMonth()-1);renderCalendar()};$('mesProximo').onclick=()=>{current.setMonth(current.getMonth()+1);renderCalendar()};
+$('filtroFuncionario').onchange=renderDayRecords;$('filtroEquipe').onchange=renderDayRecords;
+$('mesRelatorio').value=monthPrefix();$('mesRelatorio').onchange=renderReport;$('relFuncionario').onchange=renderReport;
+$('exportar').onclick=()=>{let month=$('mesRelatorio').value||monthPrefix(),filter=$('relFuncionario').value;let lines=[['Data','Funcionário','Equipe','Status','Entrada','Saída','Intervalo (min)','Horas trabalhadas','Tipo de sábado']];Object.entries(db.records).forEach(([k,r])=>{let [date,id]=k.split('|'),e=empById(id);if(!e||!date.startsWith(month)||(filter&&id!==filter))return;lines.push([date,e.name,e.team,r.status,r.start,r.end,r.breakMin,r.status==='Trabalhado'?fmt(workMinutes(r.start,r.end,r.breakMin)):'',db.saturdays.some(s=>s.date===date)?(db.saturdays.find(s=>s.date===date).treatment):''])});db.saturdays.filter(s=>s.date.startsWith(month)).forEach(s=>{s.teams.forEach(t=>activeEmployees().filter(e=>e.team===t&&(!filter||e.id===filter)&&!db.records[s.date+'|'+e.id]).forEach(e=>lines.push([s.date,e.name,e.team,'Plantão previsto',s.start,s.end,s.breakMin,fmt(workMinutes(s.start,s.end,s.breakMin)),s.treatment])))});
+let csv='\ufeff'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jornada-'+month+'.csv';a.click();URL.revokeObjectURL(url)};
+renderAll();
+</script>
+</body>
+</html>
